@@ -1,0 +1,310 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Aref Ruqaa", serif;
+  --font-body: "Amiri", serif;
+  --color-navy-deep: #070d20;
+  --color-navy-mid: #101638;
+  --color-plum-royal: #25123d;
+  --color-plum-soft: #31174a;
+  --color-gold-bright: #f5df9c;
+  --color-gold-main: #dfb65c;
+  --color-gold-muted: #a9863a;
+  --color-rose-wax: #a62b46;
+  --color-rose-deep: #7a1c32;
+  --color-rose-petal: #c9586e;
+  --color-parchment-light: #fcf5e6;
+  --color-parchment-mid: #f4e6ca;
+  --color-parchment-edge: #e2cca2;
+  --color-ink-warm: #2c1e16;
+  --color-ink-soft: #594132;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #070d20;
+  color: #f7efe0;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Full-screen celestial navy-to-purple canvas */
+.night-sky-bg {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(78, 38, 118, 0.36) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 45% at 15% 42%, rgba(223, 182, 92, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 88% 72%, rgba(166, 43, 70, 0.14) 0%, transparent 65%),
+    linear-gradient(172deg, #070d20 0%, #101638 38%, #22123b 72%, #130b26 100%);
+}
+
+/* Subtle paper texture for the letter sheet */
+.parchment-sheet {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 252, 244, 0.85) 0%, transparent 52%),
+    radial-gradient(circle at 82% 88%, rgba(214, 181, 122, 0.28) 0%, transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(130, 96, 48, 0.018) 0px,
+      rgba(130, 96, 48, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(160deg, #fcf5e6 0%, #f5e8cc 52%, #ebd7b0 100%);
+  box-shadow:
+    0 24px 64px rgba(4, 6, 18, 0.62),
+    0 4px 16px rgba(223, 182, 92, 0.12),
+    inset 0 0 42px rgba(169, 134, 58, 0.16);
+}
+
+/* Envelope 3D flap mechanics */
+.envelope-stage {
+  perspective: 1100px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+}
+
+.envelope-flap.is-open {
+  transform: rotateX(176deg);
+}
+
+.envelope-letter-peek {
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, opacity 0.6s ease 0.2s;
+}
+
+.envelope-letter-peek.is-open {
+  transform: translateY(-62%) scale(1.02);
+}
+
+/* Soft wax seal breathing */
+@keyframes sealPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 6px 20px rgba(166, 43, 70, 0.55), 0 0 0 0 rgba(223, 182, 92, 0.35);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.055);
+    box-shadow: 0 10px 26px rgba(166, 43, 70, 0.72), 0 0 0 12px rgba(223, 182, 92, 0);
+  }
+}
+
+.wax-seal-btn {
+  animation: sealPulse 2.8s ease-in-out infinite;
+}
+
+.wax-seal-btn.is-breaking {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.38);
+  transition: opacity 0.38s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+/* Gentle envelope float before tap */
+@keyframes envelopeFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.envelope-float {
+  animation: envelopeFloat 4.6s ease-in-out infinite;
+}
+
+.envelope-float.is-open {
+  animation: none;
+}
+
+/* Gently falling ambient hearts and rose petals */
+@keyframes ambientFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--p-opacity, 0.65);
+  }
+  50% {
+    transform: translate3d(var(--p-sway, 24px), 52vh, 0) rotate(var(--p-rot-mid, 140deg));
+  }
+  88% {
+    opacity: var(--p-opacity, 0.6);
+  }
+  100% {
+    transform: translate3d(calc(var(--p-sway, 24px) * -0.5), 112vh, 0) rotate(var(--p-rot-end, 320deg));
+    opacity: 0;
+  }
+}
+
+.ambient-particle {
+  animation: ambientFall var(--p-dur, 14s) linear var(--p-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+/* Heart burst when envelope opens */
+@keyframes burstFall {
+  0% {
+    transform: translate3d(0, -40px, 0) scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(var(--bx, 0px), 10vh, 0) scale(1.12) rotate(var(--br, 25deg));
+  }
+  100% {
+    transform: translate3d(calc(var(--bx, 0px) * 1.45), 112vh, 0) scale(0.85) rotate(calc(var(--br, 25deg) * 3.5));
+    opacity: 0;
+  }
+}
+
+.burst-heart {
+  animation: burstFall var(--bdur, 2.8s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--bdelay, 0s) forwards;
+  will-change: transform, opacity;
+}
+
+/* Subtle twinkling background stars */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 0.95; transform: scale(1.2); }
+}
+
+.sky-star {
+  animation: twinkle var(--s-dur, 4s) ease-in-out var(--s-delay, 0s) infinite;
+}
+
+/* Section entrance reveal after envelope opens */
+@keyframes softRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-stagger {
+  opacity: 0;
+  animation: softRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--r-delay, 0s) forwards;
+}
+
+/* Next-star halo pulse in constellation game */
+@keyframes starHalo {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.42);
+    opacity: 0.3;
+  }
+}
+
+.star-halo-active {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starHalo 1.9s ease-in-out infinite;
+}
+
+/* Constellation line draw */
+@keyframes lineDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.constellation-line {
+  stroke-dasharray: 1;
+  animation: lineDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Filled heart celebration fade */
+@keyframes heartFillGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.heart-fill-reveal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heartFillGlow 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gentle shimmer on celebration title */
+@keyframes textFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.phrase-reveal {
+  animation: textFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Equalizer bars for active song button */
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqBar 0.85s ease-in-out infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-particle,
+  .burst-heart,
+  .sky-star,
+  .envelope-float,
+  .wax-seal-btn,
+  .star-halo-active,
+  .eq-bar {
+    animation: none !important;
+  }
+  .reveal-stagger {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
