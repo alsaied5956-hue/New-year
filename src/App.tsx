@@ -1,5 +1,5 @@
 import {Download} from 'lucide-react';
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {AmbientSky} from './components/AmbientSky';
 import {CountdownSection} from './components/CountdownSection';
 import {EnvelopeSplash} from './components/EnvelopeSplash';
@@ -11,6 +11,16 @@ import {StarHeartGame} from './components/StarHeartGame';
 export default function App() {
   const [opened, setOpened] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handleYes = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio && audio.paused) {
+      audio.play().catch(() => {
+        // Fallback: user can start manually with the music button
+      });
+    }
+  }, []);
 
   const handleOpenComplete = useCallback(() => {
     setOpened(true);
@@ -35,11 +45,11 @@ export default function App() {
       {/* Fireworks canvas when midnight arrives (or previewed) */}
       <FireworksCanvas active={opened && celebrating} />
 
-      {/* No-autoplay song.mp3 floating toggle */}
-      <MusicToggle />
+      {/* Floating song toggle (auto-starts when user clicks "آه") */}
+      <MusicToggle audioRef={audioRef} />
 
-      {/* Section 1: Splash envelope cover — hides rest of site until tapped */}
-      {!opened && <EnvelopeSplash onOpenComplete={handleOpenComplete} />}
+      {/* Section 1: Splash envelope cover — hides rest of site until answered "آه" */}
+      {!opened && <EnvelopeSplash onYes={handleYes} onOpenComplete={handleOpenComplete} />}
 
       {/* Sections 2, 3, 4 revealed only after the envelope opens */}
       {opened && (

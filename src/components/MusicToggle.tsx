@@ -1,8 +1,16 @@
 import {Music, Pause} from 'lucide-react';
-import {useEffect, useRef, useState} from 'react';
+import {type RefObject, useEffect, useRef, useState} from 'react';
 
-export function MusicToggle() {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+const SONG_SRC =
+  '/assets/aistudio/F_ma243ZbGFKhuLFHVxwjoUjLyG1Fe5cquivcWsb6D9Se86uh25qwRgyttUKIZ8EXYfLl-cU-FOphRN4m-VqdYFfpqCoitHv46i0Sff3WvDwbRAI-o63lyX6IgFs_ec8ef5b2.mp3';
+
+interface MusicToggleProps {
+  audioRef?: RefObject<HTMLAudioElement | null>;
+}
+
+export function MusicToggle({audioRef: externalAudioRef}: MusicToggleProps) {
+  const internalAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = externalAudioRef ?? internalAudioRef;
   const [isPlaying, setIsPlaying] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -16,7 +24,7 @@ export function MusicToggle() {
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (isPlaying) {
+    if (!audio.paused) {
       audio.pause();
       setIsPlaying(false);
       return;
@@ -28,7 +36,7 @@ export function MusicToggle() {
       setNotice(null);
     } catch {
       setIsPlaying(false);
-      setNotice('حطي ملف song.mp3 جنب الصفحة عشان الأغنية تشتغل');
+      setNotice('تعذّر تشغيل الأغنية، جرّبي تضغطي تاني');
     }
   };
 
@@ -39,9 +47,10 @@ export function MusicToggle() {
     >
       <audio
         ref={audioRef}
-        src="./song.mp3"
+        src={SONG_SRC}
         loop
         preload="none"
+        onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => setIsPlaying(false)}
       />

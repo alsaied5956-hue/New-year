@@ -642,12 +642,12 @@
 
     <!-- Audio Toggle (no autoplay) -->
     <div class="music-wrap">
-      <audio id="bgAudio" src="song.mp3" loop preload="none"></audio>
+      <audio id="bgAudio" src="./assets/aistudio/F_ma243ZbGFKhuLFHVxwjoUjLyG1Fe5cquivcWsb6D9Se86uh25qwRgyttUKIZ8EXYfLl-cU-FOphRN4m-VqdYFfpqCoitHv46i0Sff3WvDwbRAI-o63lyX6IgFs_ec8ef5b2.mp3" loop preload="none"></audio>
       <button type="button" class="music-btn" id="musicBtn" aria-label="تشغيل الأغنية" aria-pressed="false">
         <span id="musicIcon">♪</span>
         <span id="musicLabel">الأغنية</span>
       </button>
-      <div class="music-notice" id="musicNotice" hidden>حطي ملف song.mp3 جنب الصفحة عشان الأغنية تشتغل</div>
+      <div class="music-notice" id="musicNotice" hidden>تعذّر تشغيل الأغنية — لو فاتحة الملف لوحده حطي song.mp3 جنبه</div>
     </div>
 
     <!-- Section 1: Splash Screen -->
@@ -882,6 +882,7 @@
       var musicNotice = document.getElementById("musicNotice");
       var noticeTimer = null;
 
+      var triedFallback = false;
       function setMusicUI(playing) {
         musicBtn.setAttribute("aria-pressed", String(playing));
         musicBtn.setAttribute("aria-label", playing ? "إيقاف الأغنية" : "تشغيل الأغنية");
@@ -893,24 +894,51 @@
           musicLabel.textContent = "الأغنية";
         }
       }
-      musicBtn.addEventListener("click", function () {
-        if (!audio.paused) {
-          audio.pause();
-          setMusicUI(false);
-          return;
-        }
+      function showMusicNotice() {
+        musicNotice.hidden = false;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(function () { musicNotice.hidden = true; }, 4200);
+      }
+
+      function playMusic(showNoticeOnError) {
+        if (!audio.paused) return;
         var promise = audio.play();
         if (promise && typeof promise.then === "function") {
           promise.then(function () {
             setMusicUI(true);
             musicNotice.hidden = true;
           }).catch(function () {
+            if (!triedFallback) {
+              triedFallback = true;
+              audio.src = "song.mp3";
+              var retry = audio.play();
+              if (retry && typeof retry.then === "function") {
+                retry.then(function () {
+                  setMusicUI(true);
+                  musicNotice.hidden = true;
+                }).catch(function () {
+                  setMusicUI(false);
+                  if (showNoticeOnError) showMusicNotice();
+                });
+                return;
+              }
+            }
             setMusicUI(false);
-            musicNotice.hidden = false;
-            clearTimeout(noticeTimer);
-            noticeTimer = setTimeout(function () { musicNotice.hidden = true; }, 4200);
+            if (showNoticeOnError) showMusicNotice();
           });
         }
+      }
+
+      audio.addEventListener("play", function () { setMusicUI(true); });
+      audio.addEventListener("pause", function () { setMusicUI(false); });
+      audio.addEventListener("ended", function () { setMusicUI(false); });
+      musicBtn.addEventListener("click", function () {
+        if (!audio.paused) {
+          audio.pause();
+          setMusicUI(false);
+          return;
+        }
+        playMusic(true);
       });
 
       /* Envelope Splash + Playful "بتحبيني؟" gate */
@@ -977,6 +1005,7 @@
       yesBtn.addEventListener("click", function () {
         if (envOpened) return;
         envOpened = true;
+        playMusic(false);
         envBox.classList.add("is-open");
         loveGate.classList.add("hidden");
 

@@ -2,6 +2,7 @@ import {useMemo, useRef, useState} from 'react';
 
 interface EnvelopeSplashProps {
   onOpenComplete: () => void;
+  onYes?: () => void;
 }
 
 interface BurstHeart {
@@ -28,7 +29,7 @@ function seeded(seed: number): number {
   return x - Math.floor(x);
 }
 
-export function EnvelopeSplash({onOpenComplete}: EnvelopeSplashProps) {
+export function EnvelopeSplash({onOpenComplete, onYes}: EnvelopeSplashProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isFading, setIsFading] = useState(false);
   const [noMoves, setNoMoves] = useState(0);
@@ -51,6 +52,7 @@ export function EnvelopeSplash({onOpenComplete}: EnvelopeSplashProps) {
 
   const handleYes = () => {
     if (isOpen) return;
+    onYes?.();
     setIsOpen(true);
     window.setTimeout(() => {
       setIsFading(true);
